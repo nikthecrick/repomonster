@@ -1,0 +1,55 @@
+name: Fold timer
+
+on:
+  schedule:
+    - cron: '0 * * * *'   # every hour
+  workflow_dispatch: {}
+
+permissions:
+  issues: write
+  pull-requests: write
+
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Nudge the current fold
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          now=$(date -u +%s)
+
+          # Open fold PR, if any
+          open_json=$(gh pr list --state open --search 'fold in:title' --json number,createdAt,title --jq '.[0] // empty')
+          if [ -n "$open_json" ]; then
+            num=$(echo "$open_json" | jq -r .number)
+            created=$(echo "$open_json" | jq -r .createdAt)
+            title=$(echo "$open_json" | jq -r .title)
+            age_h=$(( (now - $(date -u -d "$created" +%s)) / 3600 ))
+            echo "Open PR #$num ('$title') is ${age_h}h old."
+            if [ "$age_h" -ge 20 ] && [ "$age_h" -lt 21 ]; then
+              gh pr comment "$num" --body "⏳ Heads up — your 24h fold window has about 4 hours left."
+            fi
+            if [ "$age_h" -ge 24 ] && [ "$age_h" -lt 25 ]; then
+              gh pr comment "$num" --body "⏰ 24h is up on this fold. Wrap it or hand off to the next dev in the queue."
+            fi
+            exit 0
+          fi
+
+          # No open fold PR — check how long since last merged fold
+          merged_json=$(gh pr list --state merged --search 'fold in:title' --limit 1 --json mergedAt,title --jq '.[0] // empty')
+          if [ -z "$merged_json" ]; then
+            echo "No fold activity yet — nothing to nudge."
+            exit 0
+          fi
+          merged=$(echo "$merged_json" | jq -r .mergedAt)
+          age_h=$(( (now - $(date -u -d "$merged" +%s)) / 3600 ))
+          echo "Last fold merged ${age_h}h ago."
+          if [ "$age_h" -ge 24 ] && [ "$age_h" -lt 25 ]; then
+            issue=$(gh issue list --label round --state open --limit 1 --json number --jq '.[0].number // empty')
+            if [ -n "$issue" ]; then
+              gh issue comment "$issue" --body "⏰ 24h has passed since the last fold merged — the next dev is up."
+            fi
+          fi

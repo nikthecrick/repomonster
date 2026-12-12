@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>repomonster</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #111; color: #eee; font-family: ui-monospace, Menlo, monospace; height: 100%; }
+  body { display: flex; align-items: center; justify-content: center; }
+  canvas { border: 1px solid #333; max-width: 100vw; max-height: 100vh; image-rendering: pixelated; background: #000; }
+  #hud { position: fixed; top: 8px; left: 10px; font-size: 11px; opacity: 0.5; pointer-events: none; }
+  #hud a { color: #eee; }
+</style>
+</head>
+<body>
+<canvas id="game" width="640" height="480"></canvas>
+<div id="hud">repomonster &mdash; fold <span id="fold-count">0</span>/4</div>
+<script>
+// ============================================================
+// FRAMEWORK (do not edit — not part of any fold)
+// ============================================================
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+const state = {
+  t: 0,                    // ticks since start
+  keys: {},                // held keys, e.g. state.keys.ArrowLeft
+  player: { x: 320, y: 240, vx: 0, vy: 0, w: 16, h: 16 },
+  score: 0,
+  won: null,               // true, false, or null (still playing)
+  scratch: {},             // free space any fold can read/write
+};
+addEventListener('keydown', e => { state.keys[e.key] = true; });
+addEventListener('keyup',   e => { state.keys[e.key] = false; });
+
+const folds = [];
+function registerFold(f) { folds.push(f); }
+
+addEventListener('DOMContentLoaded', () => {
+  for (const f of folds) if (f.init) try { f.init(state, ctx, canvas); } catch (e) { console.error(f.name, 'init', e); }
+  document.getElementById('fold-count').textContent = folds.length;
+  requestAnimationFrame(loop);
+});
+
+function loop() {
+  state.t++;
+  for (const f of folds) if (f.update) try { f.update(state); } catch (e) { console.error(f.name, 'update', e); }
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  for (const f of folds) if (f.draw)   try { f.draw(ctx, state); }   catch (e) { console.error(f.name, 'draw', e); }
+  requestAnimationFrame(loop);
+}
+// ============================================================
+// END FRAMEWORK
+// ============================================================
+
+
+// === FOLD 1: SETTING ===
+// You are the world. Pick a palette, an atmosphere, a backdrop.
+// You may read/write state.scratch. You own the sky, the ground, the mood.
+// Register with: registerFold({ name: 'setting', init?, update?, draw? })
+// When you're done, write HINTS.md with 2-3 lines so the next dev knows
+// roughly what kind of place this is — no code, no spoilers.
+// === END FOLD 1 ===
+
+
+// === FOLD 2: CHARACTER ===
+// You are the player. What does the creature look like? How does it move?
+// It lives in state.player. Draw it. Respond to state.keys (arrows / wasd).
+// Keep it alive and controllable. The next dev needs something to play with.
+// === END FOLD 2 ===
+
+
+// === FOLD 3: MECHANIC ===
+// You are the gameplay. Obstacles, enemies, collectibles, puzzles — your call.
+// Read state.player. Change state.score when things happen. Use state.scratch
+// to store your stuff. Make it a game, not a diorama.
+// === END FOLD 3 ===
+
+
+// === FOLD 4: GOAL ===
+// You are the ending. What makes the player win or lose? Build an end screen.
+// Set state.won = true or false when it's decided. Draw the finale over everything.
+// This is the last fold — when you merge, the game ships.
+// === END FOLD 4 ===
+</script>
+</body>
+</html>

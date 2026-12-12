@@ -1,0 +1,57 @@
+name: Deploy to Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v4
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: '.'
+      - id: deploy
+        uses: actions/deploy-pages@v4
+
+      - name: Announce in the open round issue
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          URL: ${{ steps.deploy.outputs.page_url }}
+        run: |
+          set -euo pipefail
+          # If a fold-4 PR landed in this push, shout it in the round issue.
+          last_pr=$(gh pr list --state merged --search 'fold-4 in:title' --limit 1 --json number,mergedAt --jq '.[0] // empty')
+          if [ -z "$last_pr" ]; then
+            echo "No fold-4 merge in history yet — skipping reveal post."
+            exit 0
+          fi
+          merged=$(echo "$last_pr" | jq -r .mergedAt)
+          # Only announce once, right after the merge (within ~10 min).
+          now=$(date -u +%s)
+          age=$(( now - $(date -u -d "$merged" +%s) ))
+          if [ "$age" -gt 900 ]; then
+            echo "fold-4 merge is older than 15 min — not announcing again."
+            exit 0
+          fi
+          issue=$(gh issue list --label round --state open --limit 1 --json number --jq '.[0].number // empty')
+          if [ -n "$issue" ]; then
+            gh issue comment "$issue" --body "🪄 The monster is live: $URL"
+          fi
