@@ -43,21 +43,16 @@ shared `state` object. Your fold registers itself with `registerFold({...})`.
 
 ## Working with an LLM agent
 
-Using an LLM agent to help build your fold is **allowed and expected**. Whether
-you prompt heavily or write it all by hand is your call.
+Using an LLM is **allowed and expected**. Clone the repo, then tell your
+agent (Claude Code, Codex, Cursor, any):
 
-If you point an agent (Claude Code, Codex, Cursor, etc.) at the clone, it
-should read [`CLAUDE.md`](CLAUDE.md) first — that file contains the rules it
-needs to honour (don't read other folds, don't peek at the live game, only
-edit your block). The agent then uses `./scripts/show-fold.sh N` to see
-*only* your fold and the current `HINTS.md`, never the whole `index.html`.
+> Read CLAUDE.md and follow the instructions.
 
-A clean kickoff prompt to your agent is one sentence:
-
-> Read CLAUDE.md, then help me build my fold.
-
-The agent will figure out which fold it is from `HINTS.md`'s heading and
-walk you through the rest. You verify, you merge.
+That's it. [`CLAUDE.md`](CLAUDE.md) walks the agent through the whole flow:
+it reads `HINTS.md` to figure out which fold is yours, explains what you
+need to decide (character, mechanic, goal — depending on the fold), asks
+you for direction, then builds, opens the PR, and asks you to verify
+before merging. You stay the director; the agent is the builder.
 
 ## Running it locally
 
