@@ -71,7 +71,7 @@ function loop() {
   // Vertical world. Setting draws itself at whatever camera Y another fold sets.
   // If nobody sets it, it stays at 0 and the scene is static.
   function panelAt(i) {
-    const kinds = ['fridge', 'stove', 'microwave', 'mixer', 'dishwasher', 'kettle'];
+    const kinds = ['stove', 'microwave', 'fridge', 'kettle', 'mixer', 'dishwasher'];
     return kinds[((i % kinds.length) + kinds.length) % kinds.length];
   }
 
