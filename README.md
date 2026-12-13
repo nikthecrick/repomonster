@@ -41,6 +41,24 @@ shared `state` object. Your fold registers itself with `registerFold({...})`.
 7. **No peeking at merged folds** until the final reveal after fold 4. On your
    honor.
 
+## Working with an LLM agent
+
+Using an LLM agent to help build your fold is **allowed and expected**. Whether
+you prompt heavily or write it all by hand is your call.
+
+If you point an agent (Claude Code, Codex, Cursor, etc.) at the clone, it
+should read [`CLAUDE.md`](CLAUDE.md) first — that file contains the rules it
+needs to honour (don't read other folds, don't peek at the live game, only
+edit your block). The agent then uses `./scripts/show-fold.sh N` to see
+*only* your fold and the current `HINTS.md`, never the whole `index.html`.
+
+A clean kickoff prompt to your agent is one sentence:
+
+> Read CLAUDE.md, then help me build my fold.
+
+The agent will figure out which fold it is from `HINTS.md`'s heading and
+walk you through the rest. You verify, you merge.
+
 ## Running it locally
 
 Open `index.html` in a browser. That's it — no build, no server.
