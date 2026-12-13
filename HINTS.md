@@ -14,9 +14,9 @@ Write two or three short lines. Enough to connect, not enough to spoil.
 
 ## For fold 2 (character)
 
-Drinnen. Nichts hier ist weich — alles ist aus Metall, Glas, altem Holz, und
-alles summt leise vor sich hin. Die Welt reicht nach oben. Wer hier was wird,
-muss klein genug sein, um dazwischen zu passen, und mit etwas Trotz im Bauch.
+Drinnen. Hell, aber nicht freundlich. Alles ist aus Metall, Glas und altem
+Holz, und alles summt leise vor sich hin. Wer hier was wird, muss klein
+genug sein um dazwischen zu passen, und mit etwas Trotz im Bauch.
 
-A palette is already laid out on `state.scratch.palette` — pick from it if you
-want to blend in, ignore it if you want to stand out.
+A palette is already laid out on `state.scratch.palette` — pick from it if
+you want to blend in, ignore it if you want to stand out.
