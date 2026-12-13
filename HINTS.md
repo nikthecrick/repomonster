@@ -12,11 +12,11 @@ Write two or three short lines. Enough to connect, not enough to spoil.
 
 ---
 
-## For fold 1 (setting)
+## For fold 2 (character)
 
-Nothing yet — you are the first. Make a place.
+Drinnen. Nichts hier ist weich — alles ist aus Metall, Glas, altem Holz, und
+alles summt leise vor sich hin. Die Welt reicht nach oben. Wer hier was wird,
+muss klein genug sein, um dazwischen zu passen, und mit etwas Trotz im Bauch.
 
-Leave a hint for the character dev. Example of the vibe:
-
-> The place is cold and open. There's not much to hide behind. It is quiet
-> but it is not empty.
+A palette is already laid out on `state.scratch.palette` — pick from it if you
+want to blend in, ignore it if you want to stand out.

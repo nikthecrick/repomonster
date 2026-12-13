@@ -54,11 +54,181 @@ function loop() {
 
 
 // === FOLD 1: SETTING ===
-// You are the world. Pick a palette, an atmosphere, a backdrop.
-// You may read/write state.scratch. You own the sky, the ground, the mood.
-// Register with: registerFold({ name: 'setting', init?, update?, draw? })
-// When you're done, write HINTS.md with 2-3 lines so the next dev knows
-// roughly what kind of place this is — no code, no spoilers.
+(function () {
+  const palette = {
+    wall:    '#e6d4a6',  // old wallpaper cream
+    shadow:  '#2a1f15',  // deep brown outline
+    counter: '#6f5636',  // worn wood
+    chrome:  '#aea89c',  // dull chrome
+    chromeL: '#d3cec1',  // chrome highlight
+    accent:  '#c86a3a',  // burnt orange
+    moss:    '#657f49',  // avocado green
+    glass:   '#8ea8ad',  // cold glass
+    glow:    '#f6b351',  // pilot amber
+    dark:    '#17120d',  // deep room shadow
+  };
+
+  // Vertical world. Setting draws itself at whatever camera Y another fold sets.
+  // If nobody sets it, it stays at 0 and the scene is static.
+  function panelAt(i) {
+    const kinds = ['fridge', 'stove', 'microwave', 'mixer', 'dishwasher', 'kettle'];
+    return kinds[((i % kinds.length) + kinds.length) % kinds.length];
+  }
+
+  function rect(ctx, x, y, w, h, c) { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); }
+  function outline(ctx, x, y, w, h, c, px) {
+    px = px || 2; ctx.fillStyle = c;
+    ctx.fillRect(x, y, w, px); ctx.fillRect(x, y + h - px, w, px);
+    ctx.fillRect(x, y, px, h); ctx.fillRect(x + w - px, y, px, h);
+  }
+
+  function drawBackdrop(ctx, p) {
+    const W = 640, H = 480;
+    rect(ctx, 0, 0, W, H, p.wall);
+    ctx.fillStyle = 'rgba(42,25,10,0.06)';
+    for (let x = 4; x < W; x += 24) ctx.fillRect(x, 0, 2, H);
+  }
+
+  function drawPanel(ctx, top, h, p, idx, t) {
+    const W = 640;
+    // counter line
+    rect(ctx, 0, top + h - 32, W, 32, p.counter);
+    rect(ctx, 0, top + h - 32, W, 2, p.shadow);
+    ctx.fillStyle = 'rgba(0,0,0,0.12)';
+    for (let x = 0; x < W; x += 60) ctx.fillRect(x, top + h - 22, 44, 1);
+    // appliance
+    const cx = W / 2, base = top + h - 32;
+    switch (panelAt(idx)) {
+      case 'fridge':     drawFridge(ctx, cx, base, p, t); break;
+      case 'stove':      drawStove(ctx, cx, base, p, t); break;
+      case 'microwave':  drawMicrowave(ctx, cx, base, p, t); break;
+      case 'mixer':      drawMixer(ctx, cx, base, p, t); break;
+      case 'dishwasher': drawDishwasher(ctx, cx, base, p, t); break;
+      case 'kettle':     drawKettle(ctx, cx, base, p, t); break;
+    }
+  }
+
+  function drawFridge(ctx, cx, base, p, t) {
+    const w = 200, h = 300, x = cx - w/2, y = base - h;
+    rect(ctx, x, y, w, h, p.chromeL);
+    outline(ctx, x, y, w, h, p.shadow, 3);
+    rect(ctx, x, y + 110, w, 3, p.shadow);
+    rect(ctx, x + w - 18, y + 30, 6, 60, p.shadow);
+    rect(ctx, x + w - 18, y + 140, 6, 60, p.shadow);
+    rect(ctx, x + 20, y + 30, 48, 8, p.accent);
+    rect(ctx, x + 36, y + 170, 40, 32, p.moss);
+    outline(ctx, x + 36, y + 170, 40, 32, p.shadow, 1);
+  }
+
+  function drawStove(ctx, cx, base, p, t) {
+    const w = 220, h = 180, x = cx - w/2, y = base - h;
+    rect(ctx, x, y, w, h, p.chrome);
+    outline(ctx, x, y, w, h, p.shadow, 3);
+    for (let i = 0; i < 4; i++) {
+      const bx = x + 26 + (i % 2) * 100;
+      const by = y + 18 + ((i / 2) | 0) * 55;
+      rect(ctx, bx, by, 44, 44, p.dark);
+      rect(ctx, bx + 3, by + 3, 38, 38, p.shadow);
+      if (i === 0) {
+        const glow = 0.5 + 0.5 * Math.sin(t / 7);
+        ctx.fillStyle = 'rgba(246,179,81,' + (0.55 * glow).toFixed(2) + ')';
+        ctx.beginPath(); ctx.arc(bx + 22, by + 22, 9, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    for (let i = 0; i < 4; i++) {
+      const kx = x + 36 + i * 44, ky = y + h - 20;
+      ctx.fillStyle = p.shadow;
+      ctx.beginPath(); ctx.arc(kx, ky, 9, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = p.chromeL;
+      ctx.beginPath(); ctx.arc(kx, ky, 6, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+
+  function drawMicrowave(ctx, cx, base, p, t) {
+    const w = 240, h = 140, x = cx - w/2, y = base - h - 16;
+    rect(ctx, x, y, w, h, p.shadow);
+    rect(ctx, x + 3, y + 3, w - 6, h - 6, p.chromeL);
+    rect(ctx, x + 16, y + 16, 150, h - 36, p.dark);
+    outline(ctx, x + 16, y + 16, 150, h - 36, p.shadow, 2);
+    ctx.fillStyle = 'rgba(255,255,255,0.04)';
+    for (let gy = y + 20; gy < y + h - 24; gy += 8) ctx.fillRect(x + 20, gy, 142, 1);
+    rect(ctx, x + w - 60, y + 16, 44, h - 36, p.wall);
+    outline(ctx, x + w - 60, y + 16, 44, h - 36, p.shadow, 1);
+    const mm = String((12 + ((t / 3600) | 0)) % 24).padStart(2, '0');
+    const ss = String(((t / 60) | 0) % 60).padStart(2, '0');
+    ctx.fillStyle = p.accent;
+    ctx.font = '14px ui-monospace, monospace';
+    ctx.fillText(mm + ':' + ss, x + w - 54, y + 36);
+  }
+
+  function drawMixer(ctx, cx, base, p, t) {
+    const w = 110, h = 160, x = cx - w/2, y = base - h;
+    rect(ctx, x, y + h - 42, w, 42, p.accent);
+    outline(ctx, x, y + h - 42, w, 42, p.shadow, 2);
+    rect(ctx, x + w/2 - 6, y + 40, 12, h - 80, p.accent);
+    rect(ctx, x + 10, y, w - 20, 60, p.accent);
+    outline(ctx, x + 10, y, w - 20, 60, p.shadow, 2);
+    rect(ctx, x + w/2 - 2, y + 60, 4, 30, p.chrome);
+    rect(ctx, x + w/2 - 6, y + 88, 12, 6, p.chrome);
+    rect(ctx, x + 6, y + h - 10, w - 12, 10, p.chromeL);
+  }
+
+  function drawDishwasher(ctx, cx, base, p, t) {
+    const w = 180, h = 220, x = cx - w/2, y = base - h;
+    rect(ctx, x, y, w, h, p.chrome);
+    outline(ctx, x, y, w, h, p.shadow, 3);
+    rect(ctx, x, y, w, 24, p.shadow);
+    const on = ((t / 30) | 0) % 2 === 0;
+    rect(ctx, x + w - 18, y + 10, 5, 5, on ? p.glow : p.dark);
+    rect(ctx, x + 20, y + 40, w - 40, 6, p.shadow);
+    rect(ctx, x + w/2 - 18, y + h/2, 36, 10, p.moss);
+  }
+
+  function drawKettle(ctx, cx, base, p, t) {
+    const w = 90, h = 110, x = cx - w/2, y = base - h;
+    rect(ctx, x + 5, y + 20, w - 10, h - 20, p.chromeL);
+    outline(ctx, x + 5, y + 20, w - 10, h - 20, p.shadow, 2);
+    ctx.fillStyle = p.chromeL;
+    ctx.beginPath();
+    ctx.moveTo(x + w - 5, y + 30);
+    ctx.lineTo(x + w + 12, y + 20);
+    ctx.lineTo(x + w + 6, y + 36);
+    ctx.closePath(); ctx.fill();
+    rect(ctx, x - 6, y + 32, 6, 40, p.shadow);
+    rect(ctx, x + 22, y + 10, w - 44, 12, p.chromeL);
+    outline(ctx, x + 22, y + 10, w - 44, 12, p.shadow, 2);
+    ctx.fillStyle = 'rgba(255,255,255,0.28)';
+    for (let i = 0; i < 3; i++) {
+      const sy = y - 6 - ((t * 0.5 + i * 18) % 36);
+      const sx = x + 32 + Math.sin((t + i * 30) / 14) * 6;
+      ctx.beginPath(); ctx.arc(sx, sy, 4, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+
+  registerFold({
+    name: 'setting',
+    init(state) {
+      state.scratch.palette = palette;
+      state.scratch.setting = 'kitchen';
+      if (state.scratch.worldY == null) state.scratch.worldY = 0;
+    },
+    draw(ctx, state) {
+      const p = state.scratch.palette;
+      const W = 640, H = 480, tile = 480;
+      const scrollY = state.scratch.worldY | 0;
+      drawBackdrop(ctx, p);
+      const first = Math.floor((scrollY - tile) / tile);
+      const last  = Math.ceil((scrollY + H) / tile);
+      for (let i = first; i <= last; i++) {
+        drawPanel(ctx, i * tile - scrollY, tile, p, i, state.t);
+      }
+      const g = ctx.createRadialGradient(W/2, H*0.55, H*0.3, W/2, H*0.55, H*0.85);
+      g.addColorStop(0, 'rgba(0,0,0,0)');
+      g.addColorStop(1, 'rgba(0,0,0,0.38)');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    },
+  });
+})();
 // === END FOLD 1 ===
 
 
